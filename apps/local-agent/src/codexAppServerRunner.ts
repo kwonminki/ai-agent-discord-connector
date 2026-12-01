@@ -1237,6 +1237,7 @@ async function runDetachedCodexCompaction(input: {
           socket.send(JSON.stringify({ method: "initialized" }));
           await request("thread/resume", {
             threadId: input.threadId,
+            excludeTurns: true,
             cwd: input.cwd,
             runtimeWorkspaceRoots: [input.cwd],
             approvalPolicy: approvalPolicy(),
@@ -2150,6 +2151,7 @@ async function runPromptAgainstAppServer(input: {
             input.input.sessionId && input.input.forkSession
               ? await request("thread/fork", {
                   threadId: input.input.sessionId,
+                  excludeTurns: true,
                   cwd: input.cwd,
                   runtimeWorkspaceRoots: [input.cwd],
                   approvalPolicy: currentApprovalPolicy,
@@ -2160,6 +2162,7 @@ async function runPromptAgainstAppServer(input: {
               : input.input.sessionId
                 ? await request("thread/resume", {
                     threadId: input.input.sessionId,
+                    excludeTurns: true,
                     cwd: input.cwd,
                     runtimeWorkspaceRoots: [input.cwd],
                     approvalPolicy: currentApprovalPolicy,

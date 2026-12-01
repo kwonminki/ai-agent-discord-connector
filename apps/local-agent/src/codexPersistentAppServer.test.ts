@@ -64,6 +64,11 @@ async function createFakeCodexAppServer(tempRoot: string, options: {
       "    if (message.method === 'thread/start' || message.method === 'thread/resume') {",
       "      if (message.method === 'thread/resume' && message.params && message.params.threadId) {",
       "        threadId = message.params.threadId;",
+      "        if (message.params.excludeTurns !== true) {",
+      "          const turns = [{ items: [{ text: 'x'.repeat(100 * 1024 * 1024) }] }];",
+      "          socket.send(JSON.stringify({ id: message.id, result: { thread: { id: threadId, turns } } }));",
+      "          return;",
+      "        }",
       "      }",
       "      socket.send(JSON.stringify({ id: message.id, result: { thread: { id: threadId } } }));",
       "      socket.send(JSON.stringify({ method: 'thread/started', params: { thread: { id: threadId } } }));",
@@ -128,7 +133,7 @@ describe("persistent Codex app-server", () => {
     await disposeCodexPersistentAppServers();
   });
 
-  it("reuses one managed app-server process across prompts", async () => {
+  it("reuses one managed app-server and resumes a thread whose history exceeds the WebSocket limit", async () => {
     const tempRoot = await mkdtemp(path.join(os.tmpdir(), "codex-persist-"));
     const fake = await createFakeCodexAppServer(tempRoot);
 
