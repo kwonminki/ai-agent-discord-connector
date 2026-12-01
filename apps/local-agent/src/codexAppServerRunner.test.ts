@@ -966,6 +966,7 @@ describe("runCodexAppServerPrompt", () => {
             method: "thread/fork",
             params: expect.objectContaining({
               threadId: "source-thread-1",
+              excludeTurns: true,
               approvalPolicy: "never",
               sandbox: "danger-full-access",
             }),
